@@ -5,6 +5,7 @@ import (
 	"code_research/internal/llm_trace"
 	"context"
 	"log"
+	"os"
 	"testing"
 
 	"github.com/cloudwego/eino-ext/callbacks/cozeloop"
@@ -21,6 +22,7 @@ func TestNewDeepAgent(t *testing.T) {
 	callbacks.AppendGlobalHandlers(handler)
 	defer llm_trace.CozeLoopClient.Close(ctx)
 
+	_ = os.Setenv("EINO_EXT_SKILLS_DIR", "/Users/silhouette/work-practice/code_research/research_skill")
 	agent, err := NewDeepAgent(ctx)
 	if err != nil {
 		log.Fatalf("failed to build agent: %v", err)
