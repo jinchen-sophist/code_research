@@ -33,7 +33,7 @@ func TestNewDeepAgent(t *testing.T) {
 	})
 
 	iter := runner.Run(ctx, []*schema.Message{
-		schema.UserMessage("分析一下仓库依赖信息，不要写入任何本地文件，直接消息中返回"),
+		schema.UserMessage("分析一下仓库依赖信息，不要写入任何本地文件，直接消息中返回。如果当前目录未找到，你应该向上层找1-5层，如果还是没有就返回错误给我"),
 	})
 	for {
 		event, ok := iter.Next()
