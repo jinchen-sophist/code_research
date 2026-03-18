@@ -1,7 +1,14 @@
 package main
 
-import "fmt"
+import (
+	"code_research/cmd"
+	"fmt"
+	"os"
+)
 
 func main() {
-	fmt.Println("hello world")
+	if err := cmd.Execute(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }

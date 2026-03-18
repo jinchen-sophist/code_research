@@ -58,8 +58,8 @@ func NewDeepAgent(ctx context.Context) (adk.Agent, error) {
 	handlers = append(handlers, &approvalMiddleware{}, &safeToolMiddleware{})
 
 	return deep.New(ctx, &deep.Config{
-		Name:           "ChatWithDocAgent",
-		Description:    "An agent that reads and answers questions about documents.",
+		Name:           "CodeResearch",
+		Description:    "An agent that solves user's problem with file exploration",
 		ChatModel:      cm,
 		Backend:        backend,
 		StreamingShell: backend,
