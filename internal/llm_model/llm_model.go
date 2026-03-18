@@ -14,8 +14,6 @@ import (
 
 const (
 	defaultArk = "ark"
-	arkModelId = "ep-20260130221519-lp67v"
-	arkBaseUrl = "https://ark.cn-beijing.volces.com/api/v3"
 )
 
 func NewChatModel(ctx context.Context) (model.ToolCallingChatModel, error) {
@@ -29,8 +27,8 @@ func NewChatModel(ctx context.Context) (model.ToolCallingChatModel, error) {
 		cm, err := ark.NewChatModel(ctx, &ark.ChatModelConfig{
 			// Add Ark-specific configuration from environment variables
 			APIKey:  os.Getenv("ARK_API_KEY"),
-			Model:   arkModelId,
-			BaseURL: arkBaseUrl,
+			Model:   os.Getenv("ARK_MODEL"),
+			BaseURL: os.Getenv("ARK_BASE_URL"),
 			Thinking: &arkModel.Thinking{
 				Type: arkModel.ThinkingTypeDisabled,
 			},

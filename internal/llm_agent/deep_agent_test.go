@@ -1,42 +1,25 @@
 package llm_agent
 
 import (
+	"code_research/internal/llm_message"
+	"code_research/internal/llm_trace"
 	"context"
 	"log"
-	"os"
 	"testing"
-	"time"
 
-	"github.com/cloudwego/eino-examples/adk/common/prints"
-	clc "github.com/cloudwego/eino-ext/callbacks/cozeloop"
+	"github.com/cloudwego/eino-ext/callbacks/cozeloop"
 	"github.com/cloudwego/eino/adk"
 	"github.com/cloudwego/eino/callbacks"
 	"github.com/cloudwego/eino/schema"
-	"github.com/coze-dev/cozeloop-go"
 )
 
 func TestNewDeepAgent(t *testing.T) {
 	ctx := context.Background()
 
-	// setup cozeloop tracing (optional)
-	// COZELOOP_WORKSPACE_ID=your workspace id
-	// COZELOOP_API_TOKEN=your token
-	cozeloopApiToken := os.Getenv("COZELOOP_API_TOKEN")
-	cozeloopWorkspaceID := os.Getenv("COZELOOP_WORKSPACE_ID")
-	if cozeloopApiToken != "" && cozeloopWorkspaceID != "" {
-		client, err := cozeloop.NewClient(
-			cozeloop.WithAPIToken(cozeloopApiToken),
-			cozeloop.WithWorkspaceID(cozeloopWorkspaceID),
-		)
-		if err != nil {
-			log.Fatalf("cozeloop.NewClient failed: %v", err)
-		}
-		defer func() {
-			time.Sleep(5 * time.Second)
-			client.Close(ctx)
-		}()
-		callbacks.AppendGlobalHandlers(clc.NewLoopHandler(client))
-	}
+	// 在服务 init 时 once 调用
+	handler := cozeloop.NewLoopHandler(llm_trace.CozeLoopClient)
+	callbacks.AppendGlobalHandlers(handler)
+	defer llm_trace.CozeLoopClient.Close(ctx)
 
 	agent, err := NewDeepAgent(ctx)
 	if err != nil {
@@ -50,7 +33,7 @@ func TestNewDeepAgent(t *testing.T) {
 	})
 
 	iter := runner.Run(ctx, []*schema.Message{
-		schema.UserMessage("分析一下仓库依赖信息"),
+		schema.UserMessage("分析一下仓库依赖信息，不要写入任何本地文件，直接消息中返回"),
 	})
 	for {
 		event, ok := iter.Next()
@@ -60,6 +43,6 @@ func TestNewDeepAgent(t *testing.T) {
 		if event.Err != nil {
 			log.Fatalf("error: %v", event.Err)
 		}
-		prints.Event(event)
+		llm_message.Event(event)
 	}
 }
